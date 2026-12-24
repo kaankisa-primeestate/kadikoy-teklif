@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kadıköy Kentsel Dönüşüm Teklif Motoru</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --err-border: #fecaca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    button.primary { background: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    button.secondary:hover { background: #f9fafb; }
+    button.danger { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); padding: 4px 9px; font-size: 0.8rem; }
+    button.small { padding: 5px 10px; font-size: 0.82rem; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status-bar {
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      border: 1px solid;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .status-err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+    .card .hint {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .hidden { display: none !important; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29,78,216,0.12);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .metric .m-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .metric .m-value { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .metric .m-sub { font-size: 0.8rem; color: var(--ok-text); font-weight: 600; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+    td input, td select {
+      padding: 5px 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    tfoot td {
+      font-weight: 700;
+      background: #f3f4f6;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 90px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .bar-track {
+      height: 18px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+    .disclaimer {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 0.86rem;
+    }
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .range-wrap input[type=range] { flex: 1; }
+    .range-val {
+      min-width: 60px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--primary);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🏗️ Kadıköy Kentsel Dönüşüm Teklif Motoru</h1>
+        <p>1. Aşama: İmar hakkı hesabı, şerefiye bazlı adil dağılım ve teklif özeti — kurulum gerektirmez.</p>
+      </div>
+      <div class="btn-row">
+        <button class="primary" onclick="loadDemo()">🚀 Demo Yükle (Caddebostan)</button>
+        <button class="secondary" onclick="switchTab('sonuc')">📊 Sonucu Gör</button>
+      </div>
+    </header>
+
+    <div id="statusBar" class="status-bar status-ok"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="sonuc" onclick="switchTab('sonuc')">1. Teklif & Dağılım</button>
+      <button class="tab-btn" data-tab="parsel" onclick="switchTab('parsel')">2. Parsel & İmar</button>
+      <button class="tab-btn" data-tab="birimler" onclick="switchTab('birimler')">3. Daire / Dükkanlar</button>
+      <button class="tab-btn" data-tab="bolge" onclick="switchTab('bolge')">4. Bölge & Oran</button>
+      <button class="tab-btn" data-tab="serefiye" onclick="switchTab('serefiye')">5. Şerefiye</button>
+      <button class="tab-btn" data-tab="log" onclick="switchTab('log')">6. Onay Kayıtları</button>
+    </div>
+
+    <!-- 1. SONUÇ & DAĞILIM -->
+    <section id="tab-sonuc" class="card">
+      <h2>Hesap Özeti ve Dağılım Şeması</h2>
+      <p class="hint">Aşağıdaki sayılar diğer sekmelerde yaptığınız her değişiklikte otomatik güncellenir.</p>
+
+      <div id="warningsBox"></div>
+      <div id="metricsBox" class="metrics"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Malik</th>
+              <th>Mevcut Birimler</th>
+              <th>Hisse</th>
+              <th>Hedef m²</th>
+              <th>Yeni Slot</th>
+              <th>Şerefiye</th>
+              <th>Yeni m²</th>
+              <th>m² Farkı</th>
+              <th>Değer Farkı</th>
+            </tr>
+          </thead>
+          <tbody id="distBody"></tbody>
+          <tfoot id="distFoot"></tfoot>
+        </table>
+      </div>
+
+      <div style="margin-top:18px;">
+        <h3 style="font-size:1rem; margin:0 0 10px;">Malik Bazlı Yeni m² Dağılımı</h3>
+        <div id="chartBox"></div>
+      </div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="primary" onclick="downloadMarkdown()">📄 Markdown Teklif İndir (.md)</button>
+        <button class="secondary" onclick="downloadJSON()">📦 JSON Çıktısı İndir (.json)</button>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Not:</strong> Bu bir öneridir, kesin teklif değildir. Nihai oran ve dağılım sözleşme müzakeresi ile belirlenir. Fikirtepe modülü bu sürümde devre dışıdır.
+      </div>
+    </section>
+
+    <!-- 2. PARSEL & İMAR -->
+    <section id="tab-parsel" class="card hidden">
+      <h2>Parsel ve İmar Bilgileri</h2>
+      <p class="hint">İmar belgenizdeki bilgileri girip güncelleyin. Değişiklikler otomatik olarak onay kayıtlarına işlenir.</p>
+      <div class="grid">
+        <div class="field"><label>İlçe *</label><input id="p_ilce" type="text" onchange="updateParcel('ilce', this.value)" /></div>
+        <div class="field"><label>Mahalle *</label><input id="p_mahalle" type="text" onchange="updateParcel('mahalle', this.value)" placeholder="Örn: Caddebostan, Göztepe" /></div>
+        <div class="field"><label>Ada</label><input id="p_ada" type="text" onchange="updateParcel('ada', this.value)" /></div>
+        <div class="field"><label>Parsel</label><input id="p_parsel" type="text" onchange="updateParcel('parsel', this.value)" /></div>
+        <div class="field"><label>Parsel Alanı (m²) *</label><input id="p_alan" type="number" step="0.5" min="1" onchange="updateParcel('parsel_alan_m2', parseFloat(this.value))" /></div>
+        <div class="field"><label>TAKS</label><input id="p_taks" type="number" step="0.01" min="0" onchange="updateParcel('taks', parseFloat(this.value))" /></div>
+        <div class="field"><label>KAKS (Emsal) *</label><input id="p_kaks" type="number" step="0.01" min="0.1" onchange="updateParcel('kaks', parseFloat(this.value))" /></div>
+        <div class="field"><label>Yençok (m)</label><input id="p_yencok" type="number" step="0.5" min="0" onchange="updateParcel('yencok', parseFloat(this.value))" /></div>
+        <div class="field"><label>Kat Adedi</label><input id="p_kat" type="number" step="1" min="1" onchange="updateParcel('kat_adedi', parseInt(this.value,10))" /></div>
+      </div>
+      <p class="hint" style="margin-top:12px;">(*) Zorunlu alanlar. Mahalle adını değiştirdiğinizde sistem bölge oranını otomatik önerir.</p>
+    </section>
+
+    <!-- 3. MEVCUT BİRİMLER -->
+    <section id="tab-birimler" class="card hidden">
+      <h2>Mevcut Daire ve Dükkanlar</h2>
+      <p class="hint">Aynı <strong>Malik Adı</strong> yazılan birimler otomatik olarak tek malik grubunda toplanır. Arsa payı tüm satırlarda doldurulursa dağıtım arsa payına göre yapılır; boş bırakılırsa m² × şerefiye kullanılır.</p>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="primary small" onclick="addUnit()">+ Yeni Daire / Dükkan Ekle</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tür</th>
+              <th>m²</th>
+              <th>Kat</th>
+              <th>Cephe</th>
+              <th>Manzara</th>
+              <th>Balkon</th>
+              <th>Otopark</th>
+              <th>Arsa Payı (ops.)</th>
+              <th>Malik Adı</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="unitsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. BÖLGE & ORAN -->
+    <section id="tab-bolge" class="card hidden">
+      <h2>Bölge Seçimi ve Paylaşım Oranı</h2>
+      <p class="hint">Kadıköy tek bir oranla temsil edilmez. Mahalle adına göre önerilen bölgeyi onaylayabilir veya değiştirebilirsiniz.</p>
+      <div class="grid">
+        <div class="field">
+          <label>Bölge Kuralı (Fikirtepe devre dışı)</label>
+          <select id="r_select" onchange="changeRegion(this.value)">
+            <option value="sahil_prestij">Sahil / Prestij Aks (Varsayılan %60 | %55–%65)</option>
+            <option value="ic_kesim">İç Kesim (Varsayılan %57 | %52–%62)</option>
+            <option value="genel_kadikoy">Genel Kadıköy (Varsayılan %55 | %50–%60)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Brüt Katsayı (ortak alan, otopark vb.)</label>
+          <input id="r_brut" type="number" step="0.01" min="1" max="2" onchange="updateBrut(parseFloat(this.value))" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label>Malik Payı (%)</label>
+        <div class="range-wrap">
+          <input id="r_pay" type="range" min="35" max="75" step="0.5" oninput="updateMalikPay(parseFloat(this.value))" />
+          <span id="r_pay_val" class="range-val">%60,0</span>
+        </div>
+      </div>
+      <div id="regionNote" class="status-bar status-ok" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- 5. ŞEREFİYE -->
+    <section id="tab-serefiye" class="card hidden">
+      <h2>Şerefiye (Değer) Katsayıları</h2>
+      <p class="hint">Katsayılar çarpılarak hesaplanır ve 0,80 – 1,30 bandına kırpılır.</p>
+      <div id="serefiyeGrid" class="grid"></div>
+    </section>
+
+    <!-- 6. ONAY KAYITLARI -->
+    <section id="tab-log" class="card hidden">
+      <h2>Onay Kayıtları (Audit Log)</h2>
+      <p class="hint">Her veri yükleme ve değişiklik zaman damgasıyla aşağıda kaydedilir.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Zaman</th>
+              <th>Alan</th>
+              <th>İşlem</th>
+              <th>Eski Değer</th>
+              <th>Yeni Değer</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      KVKK &amp; 6306 Bilgilendirmesi: Tüm veriler yalnızca kendi tarayıcınızda işlenir, hiçbir sunucuya gönderilmez.
+    </footer>
+  </div>
+
+  <script>
+    const REGIONS = {
+      sahil_prestij: {
+        key: "sahil_prestij",
+        name: "Sahil / Prestij Aks",
+        def: 0.60, min: 0.55, max: 0.65, brut: 1.30,
+        mahalleler: ["caddebostan", "fenerbahce", "suadiye", "bagdat"],
+        note: "Bağdat Cad., Caddebostan, Suadiye ve Fenerbahçe hattı (%55–%65 önerilir)."
+      },
+      ic_kesim: {
+        key: "ic_kesim",
+        name: "İç Kesim",
+        def: 0.57, min: 0.52, max: 0.62, brut: 1.30,
+        mahalleler: ["goztepe", "erenkoy", "bostanci", "kosuyolu", "acibadem", "hasanpasa", "osmanaga", "rasimpasa", "caferaga", "zuhtupasa", "kiziltoprak", "sahrayicedit", "merdivenkoy", "dumlupinar"],
+        note: "Göztepe, Erenköy, Bostancı iç sokaklar, Koşuyolu, Acıbadem ve çevresi (%52–%62 önerilir)."
+      },
+      genel_kadikoy: {
+        key: "genel_kadikoy",
+        name: "Genel Kadıköy (Varsayılan)",
+        def: 0.55, min: 0.50, max: 0.60, brut: 1.30,
+        mahalleler: [],
+        note: "Eşleşmeyen mahalleler için varsayılan bölge kuralıdır (%50–%60 önerilir)."
+      }
+    };
+
+    const state = {
+      parcel: {},
+      units: [],
+      regionKey: "sahil_prestij",
+      malikPayi: 0.60,
+      brutKatsayi: 1.30,
+      serefiye: {
+        kat: { zemin: 0.95, "1": 0.97, "2-4": 1.00, "5-7": 1.03, "8+": 1.06 },
+        cephe: { cadde: 1.05, bahce: 1.03, ara: 1.00, kor: 0.97 },
+        manzara: { deniz: 1.10, park: 1.05, yok: 1.00 },
+        tur: { daire: 1.00, dukkan: 1.15 },
+        balkon: { var: 1.02, yok: 1.00 },
+        otopark: { var: 1.03, yok: 1.00 },
+        min: 0.80, max: 1.30
+      },
+      logs: [],
+      extraWarnings: []
+    };
+
+    function normTr(s) {
+      return String(s || "").toLowerCase()
+        .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/i̇/g, "i")
+        .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+        .replace(/mahallesi|mah\.|mah/g, "").trim();
+    }
+    function fmt(n, d = 2) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "—";
+      return Number(n).toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function fmtPct(r, d = 1) { return "%" + fmt(r * 100, d); }
+    function nowStr() {
+      const d = new Date();
+      return d.toISOString().slice(0, 19).replace("T", " ");
+    }
+    function logEvent(label, action, oldVal, newVal) {
+      state.logs.unshift({ time: nowStr(), label, action, oldVal: oldVal ?? "—", newVal: newVal ?? "—" });
+    }
+    function katBand(kat) {
+      if (kat <= 0) return "zemin";
+      if (kat === 1) return "1";
+      if (kat <= 4) return "2-4";
+      if (kat <= 7) return "5-7";
+      return "8+";
+    }
+    function calcKatsayi(u) {
+      const s = state.serefiye;
+      const raw =
+        (s.kat[katBand(u.kat)] || 1) *
+        (s.cephe[u.cephe] || 1) *
+        (s.manzara[u.manzara] || 1) *
+        (s.tur[u.tur] || 1) *
+        (s.balkon[u.balkon ? "var" : "yok"] || 1) *
+        (s.otopark[u.otopark ? "var" : "yok"] || 1);
+      return Math.round(Math.max(s.min, Math.min(s.max, raw)) * 10000) / 10000;
+    }
+    function detectRegion(mahalle) {
+      const m = normTr(mahalle);
+      state.extraWarnings = [];
+      if (m.includes("fikirtepe")) {
+        state.extraWarnings.push("'Fikirtepe' modülü bu sürümde devre dışıdır; 'Genel Kadıköy' önerildi.");
+        return "genel_kadikoy";
+      }
+      for (const r of Object.values(REGIONS)) {
+        if (r.mahalleler.some(name => m && (m === name || m.includes(name) || name.includes(m)))) {
+          return r.key;
+        }
+      }
+      if (m) state.extraWarnings.push(`'${mahalle}' eşleme listesinde bulunamadı; 'Genel Kadıköy' önerildi.`);
+      return "genel_kadikoy";
+    }
+
+    function loadDemo() {
+      state.parcel = {
+        ilce: "Kadıköy", mahalle: "Caddebostan", ada: "123", parsel: "45",
+        parsel_alan_m2: 500, taks: 0.35, kaks: 2.07, yencok: 21.5, kat_adedi: 6
+      };
+      state.units = [
+        { id: "D-1", tur: "daire", m2: 110, kat: 1, cephe: "bahce", manzara: "yok", balkon: true, otopark: false, arsa_payi: "", malik_adi: "Ahmet Yılmaz" },
+        { id: "D-2", tur: "daire", m2: 120, kat: 2, cephe: "cadde", manzara: "park", balkon: true, otopark: true, arsa_payi: "", malik_adi: "Ayşe Demir" },
+        { id: "D-3", tur: "daire", m2: 125, kat: 3, cephe: "cadde", manzara: "deniz", balkon: true, otopark: true, arsa_payi: "", malik_adi: "Mehmet Kaya" },
+        { id: "D-4", tur: "daire", m2: 115, kat: 4, cephe: "ara", manzara: "park", balkon: true, otopark: false, arsa_payi: "", malik_adi: "Zeynep Şahin" },
+        { id: "DK-1", tur: "dukkan", m2: 85, kat: 0, cephe: "cadde", manzara: "yok", balkon: false, otopark: false, arsa_payi: "", malik_adi: "Can Ticaret Ltd." }
+      ];
+      state.regionKey = "sahil_prestij";
+      state.malikPayi = 0.60;
+      state.brutKatsayi = 1.30;
+      state.extraWarnings = [];
+      state.logs = [];
+      logEvent("Demo Verisi (Caddebostan)", "yükle", "—", "500 m², KAKS 2,07, 5 bölüm");
+      syncInputs();
+      render();
+    }
+
+    function syncInputs() {
+      document.getElementById("p_ilce").value = state.parcel.ilce || "";
+      document.getElementById("p_mahalle").value = state.parcel.mahalle || "";
+      document.getElementById("p_ada").value = state.parcel.ada || "";
+      document.getElementById("p_parsel").value = state.parcel.parsel || "";
+      document.getElementById("p_alan").value = state.parcel.parsel_alan_m2 || "";
+      document.getElementById("p_taks").value = state.parcel.taks ?? "";
+      document.getElementById("p_kaks").value = state.parcel.kaks || "";
+      document.getElementById("p_yencok").value = state.parcel.yencok ?? "";
+      document.getElementById("p_kat").value = state.parcel.kat_adedi ?? "";
+      document.getElementById("r_select").value = state.regionKey;
+      document.getElementById("r_brut").value = state.brutKatsayi;
+      document.getElementById("r_pay").value = (state.malikPayi * 100).toFixed(1);
+      document.getElementById("r_pay_val").textContent = fmtPct(state.malikPayi, 1);
+    }
+
+    function updateParcel(key, val) {
+      const old = state.parcel[key];
+      state.parcel[key] = Number.isNaN(val) ? null : val;
+      logEvent(key, "değiştir", old, val);
+      if (key === "mahalle" && val) {
+        const rk = detectRegion(val);
+        state.regionKey = rk;
+        state.malikPayi = REGIONS[rk].def;
+        syncInputs();
+        logEvent("Bölge Önerisi", "öneri", "—", REGIONS[rk].name);
+      }
+      render();
+    }
+    function changeRegion(rk) {
+      const old = REGIONS[state.regionKey].name;
+      state.regionKey = rk;
+      state.malikPayi = REGIONS[rk].def;
+      logEvent("Bölge Seçimi", "değiştir", old, REGIONS[rk].name);
+      syncInputs();
+      render();
+    }
+    function updateMalikPay(pct) {
+      state.malikPayi = pct / 100;
+      document.getElementById("r_pay_val").textContent = fmtPct(state.malikPayi, 1);
+      render();
+    }
+    function updateBrut(val) {
+      if (val > 0) {
+        logEvent("Brüt Katsayı", "değiştir", state.brutKatsayi, val);
+        state.brutKatsayi = val;
+        render();
+      }
+    }
+    function addUnit() {
+      const idx = state.units.length + 1;
+      state.units.push({
+        id: "D-" + idx, tur: "daire", m2: 100, kat: 2, cephe: "ara", manzara: "yok",
+        balkon: true, otopark: false, arsa_payi: "", malik_adi: "Yeni Malik " + idx
+      });
+      logEvent("Birim Eklendi", "ekle", "—", "D-" + idx);
+      render();
+    }
+    function removeUnit(i) {
+      const rem = state.units.splice(i, 1)[0];
+      logEvent("Birim Silindi", "sil", rem.id, "—");
+      render();
+    }
+    function updateUnit(i, key, val) {
+      state.units[i][key] = val;
+      render();
+    }
+    function updateSerefiye(cat, key, val) {
+      if (!Number.isNaN(val) && val > 0) {
+        state.serefiye[cat][key] = val;
+        logEvent(`Şerefiye (${cat}.${key})`, "değiştir", "—", val);
+        render();
+      }
+    }
+
+    function calculate() {
+      const p = state.parcel;
+      const missing = [];
+      if (!p.ilce) missing.push("İlçe");
+      if (!p.mahalle) missing.push("Mahalle");
+      if (!p.parsel_alan_m2 || p.parsel_alan_m2 <= 0) missing.push("Parsel Alanı");
+      if (!p.kaks || p.kaks <= 0) missing.push("KAKS");
+      if (!state.units.length) missing.push("En az 1 daire/dükkan");
+      if (missing.length) return { missing };
+
+      const reg = REGIONS[state.regionKey];
+      const warnings = [...state.extraWarnings];
+      if (state.malikPayi < reg.min || state.malikPayi > reg.max) {
+        warnings.push(`Malik payı (${fmtPct(state.malikPayi, 1)}), ${reg.name} önerilen aralığı (${fmtPct(reg.min, 0)}–${fmtPct(reg.max, 0)}) dışındadır.`);
+      }
+
+      const emsal = p.parsel_alan_m2 * p.kaks;
+      const brut = emsal * state.brutKatsayi;
+      const malikM2 = brut * state.malikPayi;
+      const mutM2 = brut - malikM2;
+
+      const allArsa = state.units.every(u => u.arsa_payi !== "" && parseFloat(u.arsa_payi) > 0);
+      const someArsa = state.units.some(u => u.arsa_payi !== "" && parseFloat(u.arsa_payi) > 0);
+      if (someArsa && !allArsa) {
+        warnings.push("Arsa payı tüm birimlerde girilmediği için dağıtım mevcut m² × şerefiye üzerinden yapıldı.");
+      }
+
+      const groups = {};
+      for (const u of state.units) {
+        const key = (u.malik_adi && u.malik_adi.trim()) ? u.malik_adi.trim() : u.id;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(u);
+      }
+
+      const entries = Object.entries(groups).map(([name, units]) => {
+        const hp = allArsa
+          ? units.reduce((a, u) => a + parseFloat(u.arsa_payi), 0)
+          : units.reduce((a, u) => a + (Number(u.m2) || 0) * calcKatsayi(u), 0);
+        const totalM2 = units.reduce((a, u) => a + (Number(u.m2) || 0), 0);
+        const dukM2 = units.filter(u => u.tur === "dukkan").reduce((a, u) => a + (Number(u.m2) || 0), 0);
+        const prefTur = dukM2 >= totalM2 * 0.5 && dukM2 > 0 ? "dukkan" : "daire";
+        const bestU = units.reduce((b, u) => (Number(u.m2) > Number(b.m2) ? u : b), units[0]);
+        return {
+          name, units, hp, totalM2, prefTur,
+          ozet: units.map(u => `${u.id}: ${u.tur === "dukkan" ? "Dükkan" : "Daire"} ${u.m2}m²`).join(", "),
+          slotTur: prefTur,
+          slotOtopark: prefTur === "daire" ? true : false,
+          slotKat: prefTur === "dukkan" ? 0 : Math.max(1, Number(bestU.kat) || 1),
+          slotCephe: prefTur === "dukkan" ? "cadde" : bestU.cephe,
+          slotManzara: prefTur === "dukkan" ? "yok" : bestU.manzara,
+          slotBalkon: prefTur === "dukkan" ? false : bestU.balkon
+        };
+      });
+
+      const totalHP = entries.reduce((a, e) => a + e.hp, 0) || 1;
+      let dIdx = 0, dkIdx = 0;
+      entries.forEach(e => {
+        e.hisse = e.hp / totalHP;
+        e.hedefM2 = malikM2 * e.hisse;
+        if (e.prefTur === "dukkan") { dkIdx++; e.slotId = "YD-" + dkIdx; }
+        else { dIdx++; e.slotId = "Y-" + dIdx; }
+        e.slotK = calcKatsayi({
+          tur: e.slotTur, kat: e.slotKat, cephe: e.slotCephe,
+          manzara: e.slotManzara, balkon: e.slotBalkon, otopark: e.slotOtopark
+        });
+      });
+
+      // Normalizasyon: sum(yeni_m2) == malik_m2
+      const wSum = entries.reduce((a, e) => a + (e.hedefM2 / e.slotK), 0) || 1;
+      const F = malikM2 / wSum;
+      entries.forEach(e => {
+        e.yeniM2 = Math.round((e.hedefM2 / e.slotK) * F * 100) / 100;
+      });
+      const roundedSum = entries.reduce((a, e) => a + e.yeniM2, 0);
+      const diff = Math.round((Math.round(malikM2 * 100) / 100 - roundedSum) * 100) / 100;
+      if (diff !== 0 && entries.length) {
+        const biggest = entries.reduce((b, e) => (e.yeniM2 > b.yeniM2 ? e : b), entries[0]);
+        biggest.yeniM2 = Math.round((biggest.yeniM2 + diff) * 100) / 100;
+      }
+
+      const totVal = entries.reduce((a, e) => a + e.yeniM2 * e.slotK, 0) || 1;
+      entries.forEach(e => {
+        const yDeg = e.yeniM2 * e.slotK;
+        const hDeg = totVal * e.hisse;
+        e.m2Fark = e.yeniM2 - e.hedefM2;
+        e.degFarkPct = hDeg > 0 ? ((yDeg - hDeg) / hDeg) * 100 : 0;
+      });
+      entries.sort((a, b) => b.hisse - a.hisse);
+
+      return { missing: [], reg, warnings, emsal, brut, malikM2, mutM2, allArsa, rows: entries };
+    }
+
+    function render() {
+      const res = calculate();
+      const statusBar = document.getElementById("statusBar");
+      const warnBox = document.getElementById("warningsBox");
+      const metricsBox = document.getElementById("metricsBox");
+      const distBody = document.getElementById("distBody");
+      const distFoot = document.getElementById("distFoot");
+      const chartBox = document.getElementById("chartBox");
+
+      if (res.missing.length) {
+        statusBar.className = "status-bar status-err";
+        statusBar.textContent = "Eksik zorunlu alanlar (Tam Hakimiyet): " + res.missing.join(", ");
+        metricsBox.innerHTML = "";
+        distBody.innerHTML = "";
+        distFoot.innerHTML = "";
+        chartBox.innerHTML = "";
+      } else {
+        statusBar.className = "status-bar status-ok";
+        statusBar.textContent = `✅ Tüm zorunlu alanlar hazır — Bölge: ${res.reg.name} | Dağılım Esası: ${res.allArsa ? "Arsa Payı" : "Mevcut m² × Şerefiye"}`;
+
+        warnBox.innerHTML = res.warnings.map(w => `<div class="status-bar status-warn" style="margin-bottom:8px;">⚠️ ${w}</div>`).join("");
+
+        metricsBox.innerHTML = `
+          <div class="metric"><div class="m-label">Emsal İnşaat Alanı</div><div class="m-value">${fmt(res.emsal)} m²</div></div>
+          <div class="metric"><div class="m-label">Brüt İnşaat Alanı</div><div class="m-value">${fmt(res.brut)} m²</div></div>
+          <div class="metric"><div class="m-label">Malik Toplam Hakkı</div><div class="m-value">${fmt(res.malikM2)} m²</div><div class="m-sub">${fmtPct(state.malikPayi, 1)}</div></div>
+          <div class="metric"><div class="m-label">Müteahhit Payı</div><div class="m-value">${fmt(res.mutM2)} m²</div><div class="m-sub">${fmtPct(1 - state.malikPayi, 1)}</div></div>
+        `;
+
+        distBody.innerHTML = res.rows.map(r => `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.ozet}</td>
+            <td>${fmtPct(r.hisse, 2)}</td>
+            <td>${fmt(r.hedefM2)}</td>
+            <td>${r.slotId} (${r.slotTur})</td>
+            <td>${fmt(r.slotK)}</td>
+            <td><strong>${fmt(r.yeniM2)}</strong></td>
+            <td>${r.m2Fark > 0 ? "+" : ""}${fmt(r.m2Fark)}</td>
+            <td>${r.degFarkPct > 0 ? "+" : ""}${fmt(r.degFarkPct)}%</td>
+          </tr>
+        `).join("");
+
+        const sumYeni = res.rows.reduce((a, r) => a + r.yeniM2, 0);
+        distFoot.innerHTML = `<tr><td>TOPLAM</td><td>—</td><td>%100,00</td><td>${fmt(res.malikM2)}</td><td>—</td><td>—</td><td>${fmt(sumYeni)}</td><td>—</td><td>—</td></tr>`;
+
+        const maxM2 = Math.max(...res.rows.map(r => r.yeniM2), 1);
+        chartBox.innerHTML = res.rows.map(r => `
+          <div class="bar-row">
+            <div><strong>${r.name}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(r.yeniM2 / maxM2) * 100}%"></div></div>
+            <div style="text-align:right;">${fmt(r.yeniM2, 1)} m²</div>
+          </div>
+        `).join("");
+      }
+
+      // Region note
+      const rn = document.getElementById("regionNote");
+      const rObj = REGIONS[state.regionKey];
+      const outOfRange = state.malikPayi < rObj.min || state.malikPayi > rObj.max;
+      rn.className = "status-bar " + (outOfRange ? "status-warn" : "status-ok");
+      rn.textContent = outOfRange ? `⚠️ Oran önerilen aralığın dışında! ${rObj.note}` : `ℹ️ ${rObj.note}`;
+
+      // Units table
+      document.getElementById("unitsBody").innerHTML = state.units.map((u, i) => `
+        <tr>
+          <td><input size="5" value="${u.id}" onchange="updateUnit(${i}, 'id', this.value)" /></td>
+          <td><select onchange="updateUnit(${i}, 'tur', this.value)">
+            <option value="daire" ${u.tur === "daire" ? "selected" : ""}>daire</option>
+            <option value="dukkan" ${u.tur === "dukkan" ? "selected" : ""}>dukkan</option>
+          </select></td>
+          <td><input type="number" style="width:70px" value="${u.m2}" onchange="updateUnit(${i}, 'm2', parseFloat(this.value))" /></td>
+          <td><input type="number" style="width:52px" value="${u.kat}" onchange="updateUnit(${i}, 'kat', parseInt(this.value,10))" /></td>
+          <td><select onchange="updateUnit(${i}, 'cephe', this.value)">
+            ${["cadde","bahce","ara","kor"].map(c => `<option value="${c}" ${u.cephe===c?"selected":""}>${c}</option>`).join("")}
+          </select></td>
+          <td><select onchange="updateUnit(${i}, 'manzara', this.value)">
+            ${["deniz","park","yok"].map(m => `<option value="${m}" ${u.manzara===m?"selected":""}>${m}</option>`).join("")}
+          </select></td>
+          <td style="text-align:center;"><input type="checkbox" ${u.balkon ? "checked" : ""} onchange="updateUnit(${i}, 'balkon', this.checked)" /></td>
+          <td style="text-align:center;"><input type="checkbox" ${u.otopark ? "checked" : ""} onchange="updateUnit(${i}, 'otopark', this.checked)" /></td>
+          <td><input type="number" style="width:75px" step="0.01" value="${u.arsa_payi}" placeholder="ops." onchange="updateUnit(${i}, 'arsa_payi', this.value)" /></td>
+          <td><input size="16" value="${u.malik_adi}" onchange="updateUnit(${i}, 'malik_adi', this.value)" /></td>
+          <td><button class="danger" onclick="removeUnit(${i})">Sil</button></td>
+        </tr>
+      `).join("");
+
+      // Serefiye grid
+      const cats = [
+        ["kat", "Kat"], ["cephe", "Cephe"], ["manzara", "Manzara"],
+        ["tur", "Tür"], ["balkon", "Balkon"], ["otopark", "Otopark"]
+      ];
+      document.getElementById("serefiyeGrid").innerHTML = cats.map(([cat, title]) => `
+        <div class="card" style="margin:0; padding:14px;">
+          <h3 style="margin:0 0 10px; font-size:0.95rem;">${title}</h3>
+          ${Object.entries(state.serefiye[cat]).map(([k, v]) => `
+            <div class="field" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:8px;">
+              <label style="margin:0;">${k}</label>
+              <input type="number" step="0.01" style="width:82px;" value="${v}" onchange="updateSerefiye('${cat}','${k}',parseFloat(this.value))" />
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+
+      // Audit log
+      document.getElementById("logBody").innerHTML = state.logs.map(l => `
+        <tr><td>${l.time}</td><td>${l.label}</td><td>${l.action}</td><td>${l.oldVal}</td><td>${l.newVal}</td></tr>
+      `).join("");
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll("section[id^='tab-']").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + id).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function downloadMarkdown() {
+      const res = calculate();
+      if (res.missing.length) return alert("Önce eksik zorunlu alanları doldurun.");
+      const p = state.parcel;
+      const lines = [
+        "# Kentsel Dönüşüm Teklif Özeti (1. Aşama)", "",
+        `**Bölge:** ${res.reg.name}`,
+        `**Ada/Parsel:** ${p.ada || "—"}/${p.parsel || "—"} — ${p.mahalle}, ${p.ilce}`,
+        `**Tarih:** ${nowStr()}`, "",
+        "## Hesap Özeti",
+        `- Emsal Alanı: ${fmt(res.emsal)} m²`,
+        `- Brüt Alan: ${fmt(res.brut)} m²`,
+        `- Malik Hakkı (${fmtPct(state.malikPayi, 1)}): ${fmt(res.malikM2)} m²`,
+        `- Müteahhit Payı (${fmtPct(1 - state.malikPayi, 1)}): ${fmt(res.mutM2)} m²`, "",
+        "## Dağılım Şeması",
+        "| Malik | Mevcut | Hisse | Hedef m² | Yeni Slot | Şerefiye | Yeni m² | m² Farkı | Değer Farkı |",
+        "|---|---|---|---|---|---|---|---|---|",
+        ...res.rows.map(r => `| ${r.name} | ${r.ozet} | ${fmtPct(r.hisse, 2)} | ${fmt(r.hedefM2)} | ${r.slotId} (${r.slotTur}) | ${fmt(r.slotK)} | ${fmt(r.yeniM2)} | ${r.m2Fark > 0 ? "+" : ""}${fmt(r.m2Fark)} | ${r.degFarkPct > 0 ? "+" : ""}${fmt(r.degFarkPct)}% |`),
+        "", "> Bu bir öneridir, kesin teklif değildir. Fikirtepe modülü bu sürümde devre dışıdır."
+      ];
+      triggerDownload(`teklif_${p.ada || "ada"}_${p.parsel || "parsel"}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    }
+
+    function downloadJSON() {
+      const res = calculate();
+      if (res.missing.length) return alert("Önce eksik zorunlu alanları doldurun.");
+      const payload = { parcel: state.parcel, region: res.reg, malik_payi: state.malikPayi, brut_katsayi: state.brutKatsayi, ...res, approvals: state.logs };
+      triggerDownload(`teklif_${state.parcel.ada || "ada"}_${state.parcel.parsel || "parsel"}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    }
+
+    loadDemo();
+  </script>
+</body>
+</html>
