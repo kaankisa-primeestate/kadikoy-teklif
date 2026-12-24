@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "default_serefiye": {
+    "kat": {
+      "zemin": 0.95,
+      "1": 0.97,
+      "2-4": 1.0,
+      "5-7": 1.03,
+      "8+": 1.06
+    },
+    "cephe": {
+      "cadde": 1.05,
+      "bahce": 1.03,
+      "ara": 1.0,
+      "kor": 0.97
+    },
+    "manzara": {
+      "deniz": 1.1,
+      "park": 1.05,
+      "yok": 1.0
+    },
+    "tur": {
+      "daire": 1.0,
+      "dukkan": 1.15
+    },
+    "balkon": {
+      "var": 1.02,
+      "yok": 1.0
+    },
+    "otopark": {
+      "var": 1.03,
+      "yok": 1.0
+    },
+    "min_katsayi": 0.8,
+    "max_katsayi": 1.3
+  },
+  "regions": [
+    {
+      "key": "sahil_prestij",
+      "name": "Sahil / Prestij Aks",
+      "malik_payi_default": 0.6,
+      "malik_payi_min": 0.55,
+      "malik_payi_max": 0.65,
+      "brut_katsayi": 1.3,
+      "ortalama_daire_m2": 120.0,
+      "aktif": true,
+      "mahalleler": [
+        "caddebostan",
+        "fenerbahce",
+        "suadiye",
+        "bagdat caddesi",
+        "bagdat cad"
+      ],
+      "not_": "Bağdat Caddesi, Caddebostan, Suadiye ve Fenerbahçe hattı yüksek arsa değerli prestij bölgesidir."
+    },
+    {
+      "key": "ic_kesim",
+      "name": "İç Kesim",
+      "malik_payi_default": 0.57,
+      "malik_payi_min": 0.52,
+      "malik_payi_max": 0.62,
+      "brut_katsayi": 1.3,
+      "ortalama_daire_m2": 105.0,
+      "aktif": true,
+      "mahalleler": [
+        "goztepe",
+        "erenkoy",
+        "bostanci",
+        "kosuyolu",
+        "acibadem",
+        "hasanpasa",
+        "osmanaga",
+        "rasimpasa",
+        "caferaga",
+        "zuhtupasa",
+        "kiziltoprak",
+        "sahrayicedit",
+        "merdivenkoy",
+        "dumlupinar"
+      ],
+      "not_": "Göztepe, Erenköy, Bostancı iç sokaklar, Koşuyolu, Acıbadem ve çevresi."
+    },
+    {
+      "key": "genel_kadikoy",
+      "name": "Genel Kadıköy (Varsayılan)",
+      "malik_payi_default": 0.55,
+      "malik_payi_min": 0.5,
+      "malik_payi_max": 0.6,
+      "brut_katsayi": 1.3,
+      "ortalama_daire_m2": 100.0,
+      "aktif": true,
+      "mahalleler": [],
+      "not_": "Eşleşmeyen mahalleler için varsayılan (fallback) bölge kuralıdır."
+    },
+    {
+      "key": "fikirtepe",
+      "name": "Fikirtepe",
+      "malik_payi_default": 0.5,
+      "malik_payi_min": 0.5,
+      "malik_payi_max": 0.5,
+      "brut_katsayi": 1.3,
+      "ortalama_daire_m2": 95.0,
+      "aktif": false,
+      "mahalleler": [
+        "fikirtepe"
+      ],
+      "not_": "Fikirtepe modülü ayrı kural seti gerektirdiği için bu sürümde devre dışıdır."
+    }
+  ]
+}

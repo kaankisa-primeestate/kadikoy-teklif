@@ -1,0 +1,36 @@
+name: Test ve Demo Raporu
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Bağımlılıkları yükle
+        run: pip install -r requirements.txt
+
+      - name: Testleri çalıştır
+        run: pytest -v
+
+      - name: Demo teklif çıktısı üret
+        run: python -m kadikoy_teklif.cli --demo --out-dir outputs
+
+      - name: Çıktıları artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-teklif-raporu
+          path: outputs/

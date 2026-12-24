@@ -1,0 +1,9 @@
+[project]
+name = "kadikoy-teklif"
+version = "1.0.0"
+description = "Kadıköy Kentsel Dönüşüm Teklif Motoru (1. Aşama)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
