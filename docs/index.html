@@ -253,7 +253,8 @@
         <p>1. Aşama: İmar hakkı hesabı, şerefiye bazlı adil dağılım ve teklif özeti — kurulum gerektirmez.</p>
       </div>
       <div class="btn-row">
-        <button class="primary" onclick="loadDemo()">🚀 Demo Yükle (Caddebostan)</button>
+        <button class="primary" onclick="startFresh()">✏️ Kendi Bilgilerimi Gir</button>
+        <button class="secondary" onclick="loadDemo()">🚀 Demo Yükle (Caddebostan)</button>
         <button class="secondary" onclick="switchTab('sonuc')">📊 Sonucu Gör</button>
       </div>
     </header>
@@ -535,6 +536,25 @@
       logEvent("Demo Verisi (Caddebostan)", "yükle", "—", "500 m², KAKS 2,07, 5 bölüm");
       syncInputs();
       render();
+    }
+
+    function startFresh() {
+      state.parcel = {
+        ilce: "Kadıköy", mahalle: "", ada: "", parsel: "",
+        parsel_alan_m2: null, taks: null, kaks: null, yencok: null, kat_adedi: null
+      };
+      state.units = [
+        { id: "D-1", tur: "daire", m2: 100, kat: 1, cephe: "ara", manzara: "yok", balkon: true, otopark: false, arsa_payi: "", malik_adi: "Malik 1" }
+      ];
+      state.regionKey = "genel_kadikoy";
+      state.malikPayi = 0.55;
+      state.brutKatsayi = 1.30;
+      state.extraWarnings = [];
+      state.logs = [];
+      logEvent("Yeni Çalışma", "temizle", "Demo", "Boş form açıldı");
+      syncInputs();
+      render();
+      switchTab("parsel");
     }
 
     function syncInputs() {
